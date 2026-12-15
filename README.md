@@ -14,7 +14,7 @@ An editorial 3D showcase website built with **Vite**, **Three.js**, **GSAP Scrol
 │   ├── images/                 # Studio renders for the heritage carousel
 │   └── tex/                    # Cup sleeve texture & lid roughness map
 └── src/
-    ├── data/roasts.js          # Bilingual (EN/FR) roast editions & copy
+    ├── data/roasts.js          # Roast editions & studio slide metadata
     ├── scene/CoffeeScene.js    # Three.js WebGL stages & PBR material logic
     ├── scroll/choreography.js  # GSAP ScrollTrigger camera & section timelines
     ├── styles/main.css         # Editorial layout & responsive styles

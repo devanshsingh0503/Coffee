@@ -321,28 +321,6 @@ button {
   gap: 20px;
 }
 
-.lang-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.lang-btn {
-  opacity: 0.55;
-  transition: opacity 0.2s;
-}
-
-.lang-btn.is-active {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.lang-sep {
-  opacity: 0.4;
-}
-
 .pill-cta {
   display: inline-flex;
   align-items: center;

@@ -5,19 +5,16 @@ import { ROASTS, SLIDES } from './data/roasts.js';
 import { CoffeeStage } from './scene/CoffeeScene.js';
 import { initScrollChoreography } from './scroll/choreography.js';
 import {
-  applyTranslations,
   buildPartnerModalContent,
   buildRoastModalContent,
   renderRoastPanels,
   renderSlides,
-  updateRoastPanelsLanguage,
   updateSlideUI,
 } from './ui/renderers.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const state = {
-  lang: 'en',
   activeRoast: 0,
   activeSlide: 0,
   stage: null,
@@ -51,7 +48,6 @@ function syncSlideUI() {
     counterEl: dom.slideCounter,
     captionEl: dom.carouselCaption,
     activeSlide: state.activeSlide,
-    lang: state.lang,
   });
 }
 
@@ -93,13 +89,6 @@ function jumpToTarget(selector) {
   }
 }
 
-function switchLanguage(lang) {
-  state.lang = lang;
-  applyTranslations(lang);
-  updateRoastPanelsLanguage(dom.roastPanels, lang);
-  syncSlideUI();
-}
-
 function bindInteractions() {
   dom.menuBtn.addEventListener('click', () => {
     const open = !dom.dropdown.hidden;
@@ -125,13 +114,13 @@ function bindInteractions() {
     const modalBtn = e.target.closest('[data-modal-type]');
     if (modalBtn) {
       const idx = Number(modalBtn.dataset.roastIdx);
-      openModal(buildRoastModalContent(idx, modalBtn.dataset.modalType, state.lang));
+      openModal(buildRoastModalContent(idx, modalBtn.dataset.modalType));
       return;
     }
 
     const partnerBtn = e.target.closest('.partner-btn');
     if (partnerBtn) {
-      openModal(buildPartnerModalContent(partnerBtn.dataset.partner, state.lang));
+      openModal(buildPartnerModalContent(partnerBtn.dataset.partner));
     }
   });
 
@@ -143,10 +132,6 @@ function bindInteractions() {
         jumpToTarget(href);
       }
     });
-  });
-
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
   });
 
   document.getElementById('slide-prev').addEventListener('click', () => {
@@ -169,8 +154,8 @@ function bindInteractions() {
 }
 
 function bootstrap() {
-  renderRoastPanels(dom.roastPanels, state.lang);
-  renderSlides(dom.carouselTrack, state.lang);
+  renderRoastPanels(dom.roastPanels);
+  renderSlides(dom.carouselTrack);
   syncSlideUI();
   bindInteractions();
 
