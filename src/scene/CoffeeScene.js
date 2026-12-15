@@ -3,10 +3,22 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { ROASTS } from '../data/roasts.js';
 
-const FRONT_FACING_Y_OFFSET = 1.348; // +77.24 deg so ABRINGO COFFEE emblem faces camera (+Z)
+const FRONT_FACING_Y_OFFSET = 1.348; // +77.24 deg aligns ABRINGO crest toward +Z
 const TARGET_HEIGHT = 2.55;
+const POSE_KEYS = ['x', 'y', 'rx', 'ry', 'rz', 'scale', 'camZ', 'camY', 'visible'];
 
+/**
+ * Manages the primary full-viewport 3D Coffee Cup stage and the secondary
+ * Buy-section 3D reveal canvas using shared geometry, textures, and HDRI lighting.
+ */
 export class CoffeeStage {
+  /**
+   * @param {object} options
+   * @param {HTMLCanvasElement} options.heroCanvas
+   * @param {HTMLCanvasElement | null} options.buyCanvas
+   * @param {(percent: number) => void} [options.onProgress]
+   * @param {() => void} [options.onReady]
+   */
   constructor({ heroCanvas, buyCanvas, onProgress, onReady }) {
     this.heroCanvas = heroCanvas;
     this.buyCanvas = buyCanvas;
@@ -16,7 +28,6 @@ export class CoffeeStage {
     this.pose = {
       x: 0,
       y: -0.14,
-      z: 0,
       rx: 0.14,
       ry: 0.1,
       rz: -0.03,
@@ -31,6 +42,7 @@ export class CoffeeStage {
     this.pointer = { x: 0, y: 0 };
     this.buyVisible = false;
     this.buyProgress = 0;
+    this.rafId = null;
 
     this.materials = {};
     this.targetColors = {
@@ -46,34 +58,28 @@ export class CoffeeStage {
     this._loadAssets();
   }
 
-  _initRenderers() {
-    this.heroRenderer = new THREE.WebGLRenderer({
-      canvas: this.heroCanvas,
+  _createRenderer(canvas, exposure) {
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
       antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    this.heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.heroRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.heroRenderer.toneMappingExposure = 1.04;
-    this.heroRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = exposure;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    return renderer;
+  }
 
+  _initRenderers() {
+    this.heroRenderer = this._createRenderer(this.heroCanvas, 1.04);
     this.heroScene = new THREE.Scene();
     this.heroCamera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
     this.heroCamera.position.set(0, 0.05, 6.1);
 
     if (this.buyCanvas) {
-      this.buyRenderer = new THREE.WebGLRenderer({
-        canvas: this.buyCanvas,
-        antialias: true,
-        alpha: true,
-        powerPreference: 'high-performance',
-      });
-      this.buyRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      this.buyRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.buyRenderer.toneMappingExposure = 1.08;
-      this.buyRenderer.outputColorSpace = THREE.SRGBColorSpace;
-
+      this.buyRenderer = this._createRenderer(this.buyCanvas, 1.08);
       this.buyScene = new THREE.Scene();
       this.buyCamera = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
       this.buyCamera.position.set(0, 0.1, 6.15);
@@ -83,9 +89,8 @@ export class CoffeeStage {
   }
 
   _initLights() {
-    const setupSceneLights = (scene) => {
-      const ambient = new THREE.AmbientLight('#fff6ea', 0.45);
-      scene.add(ambient);
+    const addLights = (scene) => {
+      scene.add(new THREE.AmbientLight('#fff6ea', 0.45));
 
       const key = new THREE.DirectionalLight('#fff2df', 1.65);
       key.position.set(3.8, 5.4, 4.6);
@@ -100,40 +105,42 @@ export class CoffeeStage {
       scene.add(rim);
     };
 
-    setupSceneLights(this.heroScene);
-    if (this.buyScene) setupSceneLights(this.buyScene);
+    addLights(this.heroScene);
+    if (this.buyScene) addLights(this.buyScene);
   }
 
   _bindEvents() {
-    window.addEventListener('resize', () => this._resize());
-
-    window.addEventListener('pointermove', (e) => {
+    this._onResize = () => this._resize();
+    this._onPointerMove = (e) => {
       this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       this.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
-      if (this.drag.active) {
-        const dx = e.clientX - this.drag.lastX;
-        const dy = e.clientY - this.drag.lastY;
-        this.drag.targetYaw += dx * 0.0085;
-        this.drag.targetPitch = THREE.MathUtils.clamp(this.drag.targetPitch + dy * 0.0045, -0.42, 0.55);
-        this.drag.lastX = e.clientX;
-        this.drag.lastY = e.clientY;
-      }
-    });
+      if (!this.drag.active) return;
 
-    const startDrag = (e) => {
+      const dx = e.clientX - this.drag.lastX;
+      const dy = e.clientY - this.drag.lastY;
+      this.drag.targetYaw += dx * 0.0085;
+      this.drag.targetPitch = THREE.MathUtils.clamp(this.drag.targetPitch + dy * 0.0045, -0.42, 0.55);
+      this.drag.lastX = e.clientX;
+      this.drag.lastY = e.clientY;
+    };
+
+    this._onStartDrag = (e) => {
       if (e.target.closest('button, a, nav, .modal-card')) return;
       this.drag.active = true;
       this.drag.lastX = e.clientX;
       this.drag.lastY = e.clientY;
     };
-    const endDrag = () => {
+
+    this._onEndDrag = () => {
       this.drag.active = false;
     };
 
-    this.heroCanvas.addEventListener('pointerdown', startDrag);
-    if (this.buyCanvas) this.buyCanvas.addEventListener('pointerdown', startDrag);
-    window.addEventListener('pointerup', endDrag);
-    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', this._onResize);
+    window.addEventListener('pointermove', this._onPointerMove);
+    window.addEventListener('pointerup', this._onEndDrag);
+    window.addEventListener('pointercancel', this._onEndDrag);
+    this.heroCanvas.addEventListener('pointerdown', this._onStartDrag);
+    if (this.buyCanvas) this.buyCanvas.addEventListener('pointerdown', this._onStartDrag);
   }
 
   _resize() {
@@ -151,6 +158,20 @@ export class CoffeeStage {
       this.buyCamera.aspect = bw / bh;
       this.buyCamera.updateProjectionMatrix();
     }
+  }
+
+  _applyCupMaterials(root, { body, sleeve, lid }) {
+    root.traverse((child) => {
+      if (!child.isMesh) return;
+      const name = child.name || '';
+      if (name.includes('Circle.000')) {
+        child.material = body;
+      } else if (name.includes('Circle.005')) {
+        child.material = sleeve;
+      } else {
+        child.material = lid;
+      }
+    });
   }
 
   async _loadAssets() {
@@ -175,7 +196,6 @@ export class CoffeeStage {
       cupTex.anisotropy = 8;
       capRoughTex.anisotropy = 8;
 
-      // Build studio HDR environment map
       const pmrem = new THREE.PMREMGenerator(this.heroRenderer);
       const envRT = pmrem.fromEquirectangular(hdrTex);
       hdrTex.dispose();
@@ -184,13 +204,10 @@ export class CoffeeStage {
       this.heroScene.environment = envRT.texture;
       this.heroScene.environmentIntensity = 1.15;
       if (this.buyScene) {
-        const pmremBuy = new THREE.PMREMGenerator(this.buyRenderer);
         this.buyScene.environment = envRT.texture;
         this.buyScene.environmentIntensity = 1.25;
-        pmremBuy.dispose();
       }
 
-      // Build PBR materials matching the 3 cup surfaces
       this.materials.body = new THREE.MeshStandardMaterial({
         map: cupTex,
         color: new THREE.Color(ROASTS[0].tint.body),
@@ -218,7 +235,6 @@ export class CoffeeStage {
         envMapIntensity: 1.3,
       });
 
-      // Center & normalize the cup geometry
       const box = new THREE.Box3().setFromObject(objGroup);
       const size = new THREE.Vector3();
       const center = new THREE.Vector3();
@@ -226,21 +242,7 @@ export class CoffeeStage {
       box.getCenter(center);
 
       const uniformScale = TARGET_HEIGHT / size.y;
-
-      objGroup.traverse((child) => {
-        if (!child.isMesh) return;
-        const name = child.name || '';
-        if (name.includes('Circle.000')) {
-          child.material = this.materials.body;
-        } else if (name.includes('Circle.005')) {
-          child.material = this.materials.sleeve;
-        } else {
-          child.material = this.materials.lid;
-        }
-        child.castShadow = false;
-        child.receiveShadow = false;
-      });
-
+      this._applyCupMaterials(objGroup, this.materials);
       objGroup.position.set(-center.x * uniformScale, -center.y * uniformScale, -center.z * uniformScale);
       objGroup.scale.setScalar(uniformScale);
       objGroup.rotation.y = FRONT_FACING_Y_OFFSET;
@@ -251,20 +253,15 @@ export class CoffeeStage {
 
       if (this.buyScene) {
         this.buyCupPivot = this.cupPivot.clone();
-        // Give the Buy section cup clean independent materials so it always displays the classic Abringo palette
-        const buyBody = this.materials.body.clone();
-        buyBody.color.set('#ffffff');
-        const buySleeve = this.materials.sleeve.clone();
-        buySleeve.color.set('#d8bc93');
-        const buyLid = this.materials.lid.clone();
-        buyLid.color.set('#181614');
-        this.buyCupPivot.traverse((child) => {
-          if (!child.isMesh) return;
-          const name = child.name || '';
-          if (name.includes('Circle.000')) child.material = buyBody;
-          else if (name.includes('Circle.005')) child.material = buySleeve;
-          else child.material = buyLid;
-        });
+        const buyMaterials = {
+          body: this.materials.body.clone(),
+          sleeve: this.materials.sleeve.clone(),
+          lid: this.materials.lid.clone(),
+        };
+        buyMaterials.body.color.set('#ffffff');
+        buyMaterials.sleeve.color.set('#d8bc93');
+        buyMaterials.lid.color.set('#181614');
+        this._applyCupMaterials(this.buyCupPivot, buyMaterials);
         this.buyScene.add(this.buyCupPivot);
       }
 
@@ -278,6 +275,7 @@ export class CoffeeStage {
     }
   }
 
+  /** Updates the target material tint for the selected roast edition. */
   setVariant(index) {
     const roast = ROASTS[index] || ROASTS[0];
     this.targetColors.body.set(roast.tint.body);
@@ -285,29 +283,25 @@ export class CoffeeStage {
     this.targetColors.lid.set(roast.tint.lid);
   }
 
+  /** Controls visibility and drop-in reveal progress for the Buy section cup. */
   setBuyVisible(isVisible, progress = 1) {
     this.buyVisible = isVisible;
     this.buyProgress = progress;
   }
 
   _animate() {
-    requestAnimationFrame(() => this._animate());
+    this.rafId = requestAnimationFrame(() => this._animate());
     const t = this.clock.getElapsedTime();
     const damp = 0.085;
 
-    // Smoothly interpolate pose from GSAP scroll targets
-    for (const k of ['x', 'y', 'z', 'rx', 'ry', 'rz', 'scale', 'camZ', 'camY', 'visible']) {
+    for (const k of POSE_KEYS) {
       this.current[k] += (this.pose[k] - this.current[k]) * damp;
     }
 
-    // Gentle spring-back or damped drag
-    if (!this.drag.active) {
-      this.drag.targetPitch *= 0.96;
-    }
+    if (!this.drag.active) this.drag.targetPitch *= 0.96;
     this.drag.yaw += (this.drag.targetYaw - this.drag.yaw) * 0.1;
     this.drag.pitch += (this.drag.targetPitch - this.drag.pitch) * 0.1;
 
-    // Smooth material tinting for active roast edition
     if (this.materials.body) {
       this.materials.body.color.lerp(this.targetColors.body, 0.07);
       this.materials.sleeve.color.lerp(this.targetColors.sleeve, 0.07);
@@ -324,7 +318,7 @@ export class CoffeeStage {
       this.cupPivot.position.set(
         this.current.x + parallaxX * 0.25,
         this.current.y + idleFloatY + parallaxY * 0.2,
-        this.current.z
+        0
       );
       this.cupPivot.rotation.set(
         this.current.rx + this.drag.pitch + parallaxY * 0.35,
@@ -340,7 +334,6 @@ export class CoffeeStage {
 
     this.heroRenderer.render(this.heroScene, this.heroCamera);
 
-    // Render secondary Buy section 3D cup reveal
     if (this.buyRenderer && this.buyCupPivot && this.buyVisible) {
       const p = THREE.MathUtils.clamp(this.buyProgress, 0, 1);
       const ease = 1 - Math.pow(1 - p, 3);
@@ -352,5 +345,18 @@ export class CoffeeStage {
       this.buyCupPivot.scale.setScalar(THREE.MathUtils.lerp(0.88, 1.0, ease));
       this.buyRenderer.render(this.buyScene, this.buyCamera);
     }
+  }
+
+  /** Releases animation frames and DOM event listeners. */
+  dispose() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('pointermove', this._onPointerMove);
+    window.removeEventListener('pointerup', this._onEndDrag);
+    window.removeEventListener('pointercancel', this._onEndDrag);
+    this.heroCanvas.removeEventListener('pointerdown', this._onStartDrag);
+    if (this.buyCanvas) this.buyCanvas.removeEventListener('pointerdown', this._onStartDrag);
+    this.heroRenderer.dispose();
+    if (this.buyRenderer) this.buyRenderer.dispose();
   }
 }

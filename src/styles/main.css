@@ -17,11 +17,8 @@
 :root {
   --sand: #f3f0eb;
   --background: #cfc6bd;
-  --white: #ffffff;
   --green: #a4a473;
-  --yellow: #a08921;
   --light-yellow: #e1d6a2;
-  --red: #670000;
   --brown: #191714;
   --font-heading: 'canela', Georgia, 'Times New Roman', serif;
   --font-body: 'monumentGrotesk', Arial, Helvetica, sans-serif;
@@ -39,7 +36,6 @@ html {
   color: var(--brown);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  scroll-behavior: auto;
 }
 
 body {
@@ -194,7 +190,7 @@ button {
   align-items: start;
   padding: 18px var(--grid-px) 22px;
   color: var(--sand);
-  transition: color 0.35s ease, transform 0.35s ease, background 0.35s ease;
+  transition: color 0.35s ease;
   pointer-events: none;
 }
 
@@ -358,6 +354,16 @@ button {
   transition: background 0.25s, color 0.25s, transform 0.25s;
 }
 
+.site-header[data-theme='light'] .pill-cta--header {
+  color: var(--sand);
+  border-color: var(--sand);
+}
+
+.site-header[data-theme='dark'] .pill-cta--header {
+  color: var(--brown);
+  border-color: var(--brown);
+}
+
 .pill-cta:hover {
   background: var(--sand);
   color: var(--brown);
@@ -425,9 +431,11 @@ button {
 }
 
 .hero-title {
-  max-width: min(520px, 42vw);
-  font-size: clamp(42px, 6.4vw, 118px);
-  margin-top: 2vh;
+  max-width: min(390px, 30vw);
+  font-size: clamp(28px, 4.1vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin-top: 0.5vh;
   text-shadow: 0 10px 40px rgba(15, 13, 11, 0.65);
 }
 
@@ -636,13 +644,14 @@ button {
 }
 
 .roast-panel__body {
-  display: grid;
-  grid-template-columns: minmax(220px, 340px) 1fr minmax(240px, 360px);
-  align-items: end;
-  gap: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: clamp(24px, 6vw, 120px);
 }
 
 .roast-panel__meta {
+  max-width: 340px;
   pointer-events: auto;
 }
 
@@ -663,6 +672,7 @@ button {
 }
 
 .roast-panel__detail {
+  max-width: 380px;
   pointer-events: auto;
 }
 
@@ -683,11 +693,6 @@ button {
   border: 1px solid currentColor;
   font-size: 13px;
   transition: background 0.25s, color 0.25s;
-}
-
-.action-btn:hover {
-  background: currentColor;
-  color: var(--brown);
 }
 
 .roast-panel:not(.is-dark-bg) .action-btn:hover {
@@ -1178,13 +1183,22 @@ button {
 
 /* Responsive */
 @media (max-width: 960px) {
+  .hero-title {
+    max-width: 100%;
+    font-size: clamp(28px, 6.4vw, 44px);
+  }
+
   .hero-bottom,
-  .roast-panel__body,
   .carousel-header,
   .region-grid,
   .where-grid,
   .contact-top {
     grid-template-columns: 1fr;
+  }
+
+  .roast-panel__body {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .cta-desktop {
