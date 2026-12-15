@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ABRINGO Coffee — Where Craft Meets Coffee</title>
+    <meta
+      name="description"
+      content="Explore the taste of ABRINGO Coffee — a single-origin collection roasted with passion and inspired by craft."
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div class="preloader" id="preloader" aria-live="polite">
+      <div class="preloader__inner">
+        <div class="preloader__wordmark">ABRINGO</div>
+        <div class="preloader__progress" id="preloader-percent">0%</div>
+        <div class="preloader__label" data-i18n="loadingText">Roast and craft loading...</div>
+        <div class="preloader__bar">
+          <div class="preloader__fill" id="preloader-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed 3D WebGL Stage & Dynamic Backdrop Layers -->
+    <div class="showcase-bg" id="showcase-bg" aria-hidden="true"></div>
+    <div class="showcase-spotlight" id="showcase-spotlight" aria-hidden="true"></div>
+    <div class="culture-dim" id="culture-dim" aria-hidden="true"></div>
+    <div class="webgl-stage" aria-hidden="true">
+      <canvas id="hero-canvas"></canvas>
+    </div>
+
+    <!-- Fixed Site Header -->
+    <header class="site-header" id="site-header" data-theme="light">
+      <nav class="header-left" aria-label="Primary navigation">
+        <a href="#heritage" class="nav-link" data-i18n="navHeritage">Heritage</a>
+        <a href="#region" class="nav-link" data-i18n="navRegion">Origin</a>
+        <a href="#contacts" class="nav-link" data-i18n="navContacts">Contacts</a>
+      </nav>
+
+      <div class="header-center">
+        <a href="#hero" class="brand-mark" aria-label="Abringo Coffee Home">
+          <span class="brand-mark__main">ABRINGO</span>
+          <span class="brand-mark__sub">COFFEE</span>
+        </a>
+        <button class="roasts-dropdown-btn" id="roasts-menu-btn" type="button" aria-expanded="false">
+          <span data-i18n="ourRoasts">Our Roasts</span>
+          <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+            <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+        </button>
+        <div class="roasts-dropdown" id="roasts-dropdown" hidden>
+          <button type="button" data-jump-roast="0">01 · Yirgacheffe</button>
+          <button type="button" data-jump-roast="1">02 · Huila Reserve</button>
+          <button type="button" data-jump-roast="2">03 · Sumatra Noir</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn is-active" data-lang="en">En</button>
+          <span class="lang-sep">/</span>
+          <button type="button" class="lang-btn" data-lang="fr">Fr</button>
+        </div>
+        <a href="#buy" class="pill-cta pill-cta--header">
+          <span class="cta-desktop" data-i18n="navBuyCta">Buy Abringo Coffee</span>
+          <span class="cta-mobile" data-i18n="navBuyShort">Buy</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- 1. HERO SECTION -->
+      <section class="hero-section" id="hero">
+        <div class="hero-backdrop" aria-hidden="true"></div>
+
+        <!-- Botanical Coffee Branch SVG Silhouette -->
+        <svg
+          class="hero-branch"
+          viewBox="0 0 600 700"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M460 30C380 140 330 270 290 420C260 530 220 610 150 675"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            opacity="0.28"
+          />
+          <path
+            d="M372 182C312 162 260 175 232 214C282 232 336 220 372 182Z"
+            fill="currentColor"
+            opacity="0.14"
+          />
+          <path
+            d="M325 292C384 268 446 276 484 316C432 342 368 332 325 292Z"
+            fill="currentColor"
+            opacity="0.16"
+          />
+          <path
+            d="M286 410C224 388 164 402 128 446C184 468 248 454 286 410Z"
+            fill="currentColor"
+            opacity="0.13"
+          />
+          <circle cx="348" cy="218" r="10" fill="currentColor" opacity="0.22" />
+          <circle cx="364" cy="236" r="8" fill="currentColor" opacity="0.18" />
+          <circle cx="308" cy="336" r="11" fill="currentColor" opacity="0.2" />
+          <circle cx="256" cy="462" r="9" fill="currentColor" opacity="0.18" />
+        </svg>
+
+        <div class="hero-grid">
+          <h1 class="hero-title heading-1" data-i18n="heroTitle">Where Craft Meets Coffee</h1>
+
+          <div class="hero-bottom">
+            <div class="hero-copy">
+              <p class="body-copy" data-i18n="heroSubtitle">
+                Explore the taste of ABRINGO Coffee — a collection roasted with passion and inspired by craft.
+              </p>
+              <span class="drag-hint" data-i18n="dragHint">Drag 3D cup to inspect · Scroll to explore</span>
+            </div>
+
+            <div class="hero-menu" aria-label="Roast editions quick jump">
+              <button type="button" class="hero-menu__item" data-jump-roast="0">01 · Yirgacheffe</button>
+              <button type="button" class="hero-menu__item" data-jump-roast="1">02 · Huila Reserve</button>
+              <button type="button" class="hero-menu__item" data-jump-roast="2">03 · Sumatra Noir</button>
+            </div>
+
+            <div class="hero-scroll">
+              <span data-i18n="scrollExplore">Scroll to explore</span>
+              <span class="scroll-line" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BEHIND THE BRAND -->
+      <section class="behind-section" id="behind">
+        <div class="behind-inner">
+          <span class="eyebrow" data-i18n="behindEyebrow">Behind the brand</span>
+          <h2 class="heading-3 behind-text" data-i18n="behindText">
+            Artisan roasters have shaped café culture for centuries. ABRINGO Coffee continues this legacy, pairing tactile cup design with single-origin precision.
+          </h2>
+        </div>
+      </section>
+
+      <!-- 3. ROAST SHOWCASE PANELS (01, 02, 03) -->
+      <section class="showcase-section" id="showcase">
+        <!-- Floating Variant Selector -->
+        <div class="roast-switcher" id="roast-switcher" role="tablist" aria-label="Select roast edition">
+          <button type="button" class="roast-pill is-active" data-roast-index="0" role="tab" aria-selected="true">
+            <span class="roast-dot" style="background: #a4a473"></span>
+            <span>01 Yirgacheffe</span>
+          </button>
+          <button type="button" class="roast-pill" data-roast-index="1" role="tab" aria-selected="false">
+            <span class="roast-dot" style="background: #cfc6bd"></span>
+            <span>02 Huila Reserve</span>
+          </button>
+          <button type="button" class="roast-pill" data-roast-index="2" role="tab" aria-selected="false">
+            <span class="roast-dot" style="background: #670000"></span>
+            <span>03 Sumatra Noir</span>
+          </button>
+        </div>
+
+        <div class="roast-panels" id="roast-panels">
+          <!-- Populated dynamically from ROASTS in main.js -->
+        </div>
+      </section>
+
+      <!-- 4. CULTURE SEQUENCE (Scroll-choreographed 3D macro inspection) -->
+      <section class="culture-section" id="culture">
+        <div class="culture-sticky">
+          <div class="culture-titles">
+            <h2 class="heading-3 culture-title culture-title--first" data-i18n="cultureFirst">
+              The craft shaped the roast
+            </h2>
+            <h2 class="heading-3 culture-title culture-title--second" data-i18n="cultureSecond">
+              Together, they shaped ABRINGO
+            </h2>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. HERITAGE EDITORIAL CAROUSEL -->
+      <section class="carousel-section" id="heritage">
+        <div class="carousel-gradient" aria-hidden="true"></div>
+
+        <div class="carousel-inner">
+          <div class="carousel-header">
+            <div class="carousel-header__left">
+              <h2 class="heading-1 carousel-eyebrow" data-i18n="carouselEyebrow">
+                Ethiopia &amp; Beyond:<br />Land of Craft and Coffee
+              </h2>
+            </div>
+            <div class="carousel-header__right">
+              <p class="body-copy carousel-desc" data-i18n="carouselDesc">
+                Abringo Coffee follows the quiet rhythm of the roastery, from early steam to hand-sleeved cups and golden afternoon light.
+              </p>
+              <div class="carousel-controls">
+                <button type="button" class="circle-btn" id="slide-prev" aria-label="Previous slide">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.3" />
+                  </svg>
+                </button>
+                <span class="slide-counter" id="slide-counter">01 / 05</span>
+                <button type="button" class="circle-btn" id="slide-next" aria-label="Next slide">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-track-wrap">
+            <div class="carousel-track" id="carousel-track">
+              <!-- Populated dynamically from SLIDES -->
+            </div>
+          </div>
+          <p class="carousel-caption" id="carousel-caption"></p>
+        </div>
+      </section>
+
+      <!-- 6. ORIGIN REGION MAP SEQUENCE -->
+      <section class="region-section" id="region">
+        <div class="region-grid">
+          <div class="region-info">
+            <div class="region-meta">
+              <span data-i18n="mapCoord">6.1620° N · 38.2058° E</span>
+              <span class="meta-sep">/</span>
+              <span data-i18n="mapArea">2 150 m</span>
+            </div>
+            <h2 class="heading-1 region-title" data-i18n="mapTitle">
+              Yirgacheffe:<br />The Coffee Highland
+            </h2>
+            <p class="body-copy region-desc" data-i18n="mapDesc">
+              Yirgacheffe rises along Ethiopia’s southern green highlands — a landscape shaped by mist, red volcanic soil, and heirloom coffee forests. Here, coffees with luminous, expressive character take form: floral, structured, and unmistakably crafted.
+            </p>
+          </div>
+
+          <div class="region-map-stage">
+            <svg
+              class="region-svg"
+              viewBox="0 0 640 520"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Map of Ethiopia and Yirgacheffe Coffee Highlands"
+            >
+              <!-- Subtle latitude / longitude grid -->
+              <g stroke="rgba(243,240,235,0.12)" stroke-width="1">
+                <line x1="40" y1="120" x2="600" y2="120" />
+                <line x1="40" y1="260" x2="600" y2="260" />
+                <line x1="40" y1="400" x2="600" y2="400" />
+                <line x1="160" y1="30" x2="160" y2="490" />
+                <line x1="320" y1="30" x2="320" y2="490" />
+                <line x1="480" y1="30" x2="480" y2="490" />
+              </g>
+
+              <!-- Stylized Ethiopia Country Outline -->
+              <path
+                class="map-border"
+                d="M178 96 L248 64 L322 86 L396 138 L478 164 L548 214 L518 282 L438 326 L388 398 L314 432 L236 420 L182 372 L134 316 L112 246 L142 162 Z"
+                stroke="#f3f0eb"
+                stroke-width="1.5"
+                stroke-dasharray="4 4"
+                fill="rgba(243,240,235,0.04)"
+              />
+
+              <!-- Yirgacheffe Highland Region Highlight -->
+              <path
+                class="map-highland"
+                d="M254 328 C272 308 312 312 328 338 C342 362 318 396 286 398 C256 400 238 354 254 328 Z"
+                fill="rgba(225,214,162,0.28)"
+                stroke="#e1d6a2"
+                stroke-width="1.8"
+              />
+
+              <!-- Rift Valley Contour -->
+              <path
+                d="M362 118 C340 198 308 258 278 352"
+                stroke="rgba(225,214,162,0.35)"
+                stroke-width="1.2"
+                stroke-dasharray="6 6"
+              />
+
+              <!-- City & Region Labels -->
+              <g fill="rgba(243,240,235,0.55)" font-family="monumentGrotesk, sans-serif" font-size="11" letter-spacing="2">
+                <text x="275" y="185">ADDIS ABABA</text>
+                <text x="155" y="232">JIMMA</text>
+                <text x="392" y="216">HARAR</text>
+                <text x="334" y="314">SIDAMA</text>
+              </g>
+
+              <g fill="rgba(243,240,235,0.32)" font-family="monumentGrotesk, sans-serif" font-size="10" letter-spacing="3.5">
+                <text x="64" y="120">SUDAN</text>
+                <text x="488" y="346">SOMALIA</text>
+                <text x="242" y="476">KENYA</text>
+              </g>
+
+              <!-- Addis Dot -->
+              <circle cx="268" cy="192" r="3" fill="#f3f0eb" opacity="0.7" />
+              <!-- Yirgacheffe Pulsing Marker -->
+              <circle class="map-pulse" cx="292" cy="355" r="18" stroke="#e1d6a2" stroke-width="1.2" opacity="0.6" />
+              <circle cx="292" cy="355" r="5" fill="#e1d6a2" />
+              <text
+                x="306"
+                y="360"
+                fill="#e1d6a2"
+                font-family="canela, Georgia, serif"
+                font-size="22"
+                letter-spacing="0.5"
+              >
+                Yirgacheffe
+              </text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. BUY SECTION (3D Coffee Cup Reveal) -->
+      <section class="buy-section" id="buy">
+        <div class="buy-inner">
+          <h2 class="heading-1 buy-title" data-i18n="buyTitle">Taste the Art of Coffee</h2>
+
+          <div class="buy-stage">
+            <svg
+              class="buy-branch"
+              viewBox="0 0 500 500"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M70 430C155 325 225 265 360 140C405 98 440 60 468 25"
+                stroke="#191714"
+                stroke-width="2"
+                opacity="0.16"
+              />
+              <path
+                d="M175 305C150 245 170 190 218 175C228 228 210 278 175 305Z"
+                fill="#a4a473"
+                opacity="0.28"
+              />
+              <path
+                d="M276 214C334 200 385 216 410 258C358 272 308 254 276 214Z"
+                fill="#a08921"
+                opacity="0.22"
+              />
+            </svg>
+            <canvas id="buy-canvas" class="buy-canvas" aria-label="Interactive 3D Abringo Coffee Cup"></canvas>
+          </div>
+
+          <div class="buy-footer">
+            <p class="body-copy buy-copy" data-i18n="buyCopy">
+              ABRINGO single-origin roasts and signature café cups are available through our roastery partners.
+            </p>
+            <a href="#where-to-buy" class="pill-cta pill-cta--dark" data-i18n="buyNow">Buy Now</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. WHERE TO BUY -->
+      <section class="where-section" id="where-to-buy" aria-labelledby="where-to-buy-heading">
+        <h2 id="where-to-buy-heading" class="heading-1 where-title" data-i18n="whereTitle">Where to Buy</h2>
+
+        <div class="where-grid">
+          <article class="partner-card">
+            <span class="partner-region" data-i18n="region1">Québec, Canada</span>
+            <h3 class="partner-name" data-i18n="partner1">Café Saint-Henri Roasters</h3>
+            <button
+              type="button"
+              class="text-link partner-btn"
+              data-partner="Café Saint-Henri Roasters (Québec)"
+              data-i18n="visitNow"
+            >
+              Visit now
+            </button>
+          </article>
+
+          <article class="partner-card">
+            <span class="partner-region" data-i18n="region2">Ontario, Canada</span>
+            <h3 class="partner-name" data-i18n="partner2">Pilot Coffee Collective</h3>
+            <button
+              type="button"
+              class="text-link partner-btn"
+              data-partner="Pilot Coffee Collective (Ontario)"
+              data-i18n="visitNow"
+            >
+              Visit now
+            </button>
+          </article>
+        </div>
+
+        <div class="where-note">
+          <p data-i18n="distNote">
+            For more information on our café wholesale &amp; international distribution partners please contact us at:
+          </p>
+          <a href="mailto:hello@abringocoffee.com" class="email-link">hello@abringocoffee.com</a>
+        </div>
+      </section>
+
+      <!-- 9. CONTACTS & FOOTER -->
+      <footer class="contact-section" id="contacts">
+        <div class="contact-top">
+          <div class="contact-brand">
+            <div class="brand-wordmark-lg">ABRINGO</div>
+            <p class="contact-sub" data-i18n="distBy">
+              ABRINGO Coffee · Signature 3D Cup &amp; Roastery Distributed in Québec
+            </p>
+            <a href="mailto:hello@abringocoffee.com" class="contact-link">hello@abringocoffee.com</a>
+          </div>
+
+          <nav class="contact-nav" aria-label="Footer navigation">
+            <button type="button" data-jump-roast="0">Yirgacheffe</button>
+            <button type="button" data-jump-roast="1">Huila Reserve</button>
+            <button type="button" data-jump-roast="2">Sumatra Noir</button>
+            <a href="#heritage" data-i18n="navHeritage">Heritage</a>
+            <a href="#region" data-i18n="navRegion">Origin</a>
+            <a href="#contacts" data-i18n="navContacts">Contacts</a>
+          </nav>
+
+          <div class="contact-address">
+            <a href="tel:+14504631020" class="contact-link">1 450 463-1020</a>
+            <p>184 de Normandie, Boucherville<br />Québec, Canada (J4B5S7)</p>
+          </div>
+        </div>
+
+        <div class="contact-bottom">
+          <span data-i18n="copyright">© 2026 Abringo Coffee. All rights reserved.</span>
+          <span data-i18n="credit">Adapted from Klimt Wine design</span>
+          <a href="#hero" data-i18n="privacy">Privacy Policy</a>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Technical / Pairing / Partner Modal -->
+    <div class="modal-backdrop" id="info-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+        <span class="modal-eyebrow" id="modal-eyebrow"></span>
+        <h3 class="heading-3 modal-title" id="modal-title"></h3>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
